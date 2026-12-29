@@ -20,6 +20,24 @@ class ControlResult:
 class TemperatureController:
     def __init__(self, target_temperature: float = 60.0,
                  max_safe_temperature: float = 80.0):
+
+        # 数値以外を拒否（boolも除外）
+        if (isinstance(target_temperature, bool)
+                or not isinstance(target_temperature, (int, float))):
+            raise ValueError("target_temperature must be a number")
+
+        if (isinstance(max_safe_temperature, bool)
+                or not isinstance(max_safe_temperature, (int, float))):
+            raise ValueError("max_safe_temperature must be a number")
+
+        # NaN・無限大を拒否
+        if not math.isfinite(target_temperature):
+            raise ValueError("target_temperature must be finite")
+
+        if not math.isfinite(max_safe_temperature):
+            raise ValueError("max_safe_temperature must be finite")
+
+        # 安全上限温度は目標温度より高くする
         if max_safe_temperature <= target_temperature:
             raise ValueError("max_safe_temperature must exceed target_temperature")
 
