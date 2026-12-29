@@ -15,7 +15,7 @@ from temperature_controller import TemperatureController
         (80.0, "TARGET_REACHED", False),  # exactly at safety limit
     ],
 )
-def test_temperature_controls_heater_at_normal_values(
+def test_TC1(
     controller, temperature, expected_status, expected_heater
 ):
     # Arrange: prepare a fake sensor instead of using real hardware.
@@ -32,7 +32,7 @@ def test_temperature_controls_heater_at_normal_values(
     sensor.read_temperature.assert_called_once_with()
 
 
-def test_heater_is_stopped_when_temperature_exceeds_safety_limit(controller):
+def test_TC2(controller):
     sensor = Mock()
     sensor.read_temperature.return_value = 80.1
 
@@ -44,7 +44,7 @@ def test_heater_is_stopped_when_temperature_exceeds_safety_limit(controller):
 
 
 @pytest.mark.parametrize("bad_value", [None, "60", float("nan"), float("inf"), True])
-def test_invalid_sensor_value_stops_heater(controller, bad_value):
+def test_TC3(controller, bad_value):
     sensor = Mock()
     sensor.read_temperature.return_value = bad_value
 
@@ -55,7 +55,7 @@ def test_invalid_sensor_value_stops_heater(controller, bad_value):
     assert result.measured_temperature is None
 
 
-def test_sensor_exception_stops_heater(controller):
+def test_TC4(controller):
     sensor = Mock()
     sensor.read_temperature.side_effect = OSError("sensor disconnected")
 
@@ -66,7 +66,7 @@ def test_sensor_exception_stops_heater(controller):
     assert result.measured_temperature is None
 
 
-def test_controller_rejects_invalid_configuration():
+def test_TC5():
     with pytest.raises(ValueError, match="must exceed"):
         TemperatureController(
             target_temperature=80.0,
@@ -74,7 +74,7 @@ def test_controller_rejects_invalid_configuration():
         )
 
 
-def test_tc14_rejects_safety_limit_below_target():
+def test_TC6():
     # 準備：設定温度と安全上限を決める
     target = 60.0
     safety_limit = 59.9
@@ -87,7 +87,7 @@ def test_tc14_rejects_safety_limit_below_target():
         )
 
 
-def test_tc15(controller):
+def test_TC7(controller):
     sensor = Mock()
     sensor.read_temperature.return_value = float("-inf")
 
@@ -98,7 +98,7 @@ def test_tc15(controller):
     assert result.measured_temperature is None
 
 
-def test_tc16(controller):
+def test_TC8(controller):
     sensor = Mock()
     sensor.read_temperature.return_value = 80.1
 
@@ -116,7 +116,7 @@ def test_tc16(controller):
     assert result.heater_on is True
 
 
-def test_tc17(controller):
+def test_TC9(controller):
     sensor = Mock()
     sensor.read_temperature.side_effect = OSError("sensor disconnected")
 
@@ -135,9 +135,9 @@ def test_tc17(controller):
     assert result.heater_on is True
 
 
-def test_tc18():
-    target = 60.0
-    safety_limit = 60.0
+def test_TC10():
+    target = "60"
+    safety_limit = 80.0
 
     # 実行・確認：初期化時にValueErrrorが発生すること
     with pytest.raises(ValueError):
@@ -146,7 +146,7 @@ def test_tc18():
             max_safe_temperature=safety_limit,
         )
 
-def test_tc19():
+def test_TC11():
     target = float("nan")
     safety_limit = 80.0
 
@@ -158,7 +158,7 @@ def test_tc19():
         )
 
 
-def test_tc20():
+def test_TC12():
     target = 60.0
     safety_limit = float("inf")
 
