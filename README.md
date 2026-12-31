@@ -77,18 +77,29 @@ python -m pytest
 
 ## テスト内容
 
-TC1 : 設定温度未満、設定温度境界値、安全上限  
-TC2 : 安全上限超過  
-TC3 : 値なし、文字列、非数、無限大、真偽値  
-TC4 : 読み取り失敗  
-TC5 : 設定温度の上限温度が一致  
-TC6 : 安全上限が設定温度より低い  
-TC7 : センサー値：負の無限大  
-TC8 : 異常からの復帰：加熱  
-TC9 : 異常からの復帰：読み取り失敗  
-TC10 : 設定温度が数値ではない  
-TC11 : 設定温度が非数  
-TC12 : 安全上限が無限大  
+
+| テスト番号 | テスト条件 | 期待結果 |  テスト関数  |   
+| :--- | :--- | :--- | :--- |
+| TestCase01 | 設定温度未満 | ヒーターON | test_normal_values |
+| TestCase02 | 設定温度の直前 | ヒーターON | test_normal_values |
+| TestCase03 | 設定温度と一致 | ヒーターOFF | test_normal_values |
+| TestCase04 | 設定温度の直後 | ヒーターOFF | test_normal_values |
+| TestCase05 | 安全上限と一致 | ヒーターOFF | test_normal_values |
+| TestCase06 | 安全上限の超過 | ヒーターOFF・加熱状態 | test_exceeds_safety_limit |
+| TestCase07 | 値なし | ヒーターOFF・不正値扱い | test_invalid_sensor |
+| TestCase08 | 文字列 | ヒーターOFF・不正値扱い | test_invalid_sensor |
+| TestCase09 | 非数 | ヒーターOFF・不正値扱い | test_invalid_sensor |
+| TestCase10 | 無限大 | ヒーターOFF・不正値扱い | test_invalid_sensor |
+| TestCase11 | 真偽値 | ヒーターOFF・不正値扱い | test_invalid_sensor |
+| TestCase12 | 読み取り失敗 | ヒーターOFF・センサーエラー | test_sensor_exception |
+| TestCase13 | 安全上限と設定温度が一致 | ValueError | test_matches_safety_limit |
+| TestCase14 | 安全上限が設定温度より低い | ValueError | test_lower_safety_limit |
+| TestCase15 | 負の無限大 | ヒーターOFF・不正値扱い | test_negative_infinity_sensor |
+| TestCase16 | 異常からの復帰：加熱 | ヒーターOFF→ON | test_recovery_error_heating |
+| TestCase17 | 異常からの復帰：読み取り失敗 | ヒーターOFF→ON | test_recovery_error_reading_failure |
+| TestCase18 | 設定温度が数値ではない | ValueError | test_not_number |
+| TestCase19 | 設定温度が非数 | ValueError | test_NaN |
+| TestCase20 | 安全上限が無限大 | ValueError | test_limit_is_infinity |
 
 ## テストの実施方法
 
