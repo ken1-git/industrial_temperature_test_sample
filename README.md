@@ -77,15 +77,14 @@ python -m pytest
 
 ## テスト内容
 
-
 | テスト番号 | テスト条件 | 期待結果 |  テスト関数  |   
 | :--- | :--- | :--- | :--- |
-| TestCase01 | 設定温度未満 | ヒーターON | test_normal_values |
-| TestCase02 | 設定温度の直前 | ヒーターON | test_normal_values |
+| TestCase01 | 設定温度未満(20.0度) | ヒーターON | test_normal_values |
+| TestCase02 | 設定温度の直前(59.9度) | ヒーターON | test_normal_values |
 | TestCase03 | 設定温度と一致 | ヒーターOFF | test_normal_values |
 | TestCase04 | 設定温度の直後 | ヒーターOFF | test_normal_values |
 | TestCase05 | 安全上限と一致 | ヒーターOFF | test_normal_values |
-| TestCase06 | 安全上限の超過 | ヒーターOFF・加熱状態 | test_exceeds_safety_limit |
+| TestCase06 | 安全上限の超過 | ヒーターOFF・過熱状態 | test_exceeds_safety_limit |
 | TestCase07 | 値なし | ヒーターOFF・不正値扱い | test_invalid_sensor |
 | TestCase08 | 文字列 | ヒーターOFF・不正値扱い | test_invalid_sensor |
 | TestCase09 | 非数 | ヒーターOFF・不正値扱い | test_invalid_sensor |
@@ -100,6 +99,8 @@ python -m pytest
 | TestCase18 | 設定温度が数値ではない | ValueError | test_not_number |
 | TestCase19 | 設定温度が非数 | ValueError | test_NaN |
 | TestCase20 | 安全上限が無限大 | ValueError | test_limit_is_infinity |
+
+※パラメータ化により、20条件を15個のテスト関数で検証
 
 ## テストの実施方法
 
